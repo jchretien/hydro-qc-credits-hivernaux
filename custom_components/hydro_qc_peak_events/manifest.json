@@ -1,0 +1,11 @@
+{
+  "domain": "hydro_qc_peak_events",
+  "name": "Hydro-Québec Peak Events",
+  "codeowners": ["@jchretien"],
+  "config_flow": false,
+  "documentation": "https://github.com/jchretien/hydro-qc-credits-hivernaux",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/jchretien/hydro-qc-credits-hivernaux/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
