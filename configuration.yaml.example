@@ -1,0 +1,56 @@
+# Example Home Assistant configuration for Hydro-Québec Peak Events integration
+
+# Basic sensor configuration
+sensor:
+  - platform: hydro_qc_peak_events
+    name: "Hydro-Québec Peak Events"
+
+# Optional: Add automation examples
+automation:
+  # Reduce heating during critical peak events
+  - alias: "Reduce heating during critical peak"
+    trigger:
+      - platform: state
+        entity_id: sensor.hydro_quebec_peak_events
+        to: "Critical Peak"
+    action:
+      - service: climate.set_temperature
+        target:
+          entity_id: climate.main_thermostat
+        data:
+          temperature: 18
+
+  # Restore heating after peak event
+  - alias: "Restore heating after peak"
+    trigger:
+      - platform: state
+        entity_id: sensor.hydro_quebec_peak_events
+        to: "Normal"
+    condition:
+      - condition: state
+        entity_id: sensor.hydro_quebec_peak_events
+        state: "Normal"
+    action:
+      - service: climate.set_temperature
+        target:
+          entity_id: climate.main_thermostat
+        data:
+          temperature: 21
+
+  # Send notification for critical events
+  - alias: "Notify on critical peak event"
+    trigger:
+      - platform: state
+        entity_id: sensor.hydro_quebec_peak_events
+        to: "Critical Peak"
+    action:
+      - service: notify.mobile_app
+        data:
+          message: "Un événement de pointe critique est en cours. Réduisez votre consommation d'électricité."
+          title: "Alerte Hydro-Québec"
+
+# Optional: Enable debug logging
+logger:
+  default: info
+  logs:
+    custom_components.hydro_qc_peak_events: debug
