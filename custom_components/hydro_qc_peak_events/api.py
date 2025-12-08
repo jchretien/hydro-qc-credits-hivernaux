@@ -3,11 +3,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import aiohttp
-import async_timeout
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,7 +40,7 @@ class HydroQCApiClient:
         }
 
         try:
-            async with async_timeout.timeout(DEFAULT_TIMEOUT):
+            async with asyncio.timeout(DEFAULT_TIMEOUT):
                 async with self._session.get(API_BASE_URL, params=params) as response:
                     response.raise_for_status()
                     data = await response.json()
@@ -55,7 +54,7 @@ class HydroQCApiClient:
 
     def get_current_state(self, events: list[dict[str, Any]]) -> str:
         """Determine the current state based on events."""
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
 
         for event in events:
             if not event.get("fields"):
@@ -79,17 +78,18 @@ class HydroQCApiClient:
                 # Check if current time is within event window
                 if start_time <= now <= end_time:
                     # Map event types to states
-                    if "critique" in event_type.lower():
-                        if "ancrage" in event_type.lower() or "anchor" in event_type.lower():
+                    event_lower = event_type.lower()
+                    if "critique" in event_lower:
+                        if "ancrage" in event_lower or "anchor" in event_lower:
                             return "Critical Anchor"
                         else:
                             return "Critical Peak"
-                    elif "régulier" in event_type.lower() or "regular" in event_type.lower():
-                        if "ancrage" in event_type.lower() or "anchor" in event_type.lower():
+                    elif "régulier" in event_lower or "régulière" in event_lower or "regular" in event_lower:
+                        if "ancrage" in event_lower or "anchor" in event_lower:
                             return "Regular Anchor"
                         else:
                             return "Regular Peak"
-                    elif "préchauffage" in event_type.lower() or "pre-heat" in event_type.lower():
+                    elif "préchauffage" in event_lower or "pre-heat" in event_lower or "preheat" in event_lower:
                         return "Pre-heat"
 
             except (ValueError, KeyError) as err:
