@@ -24,7 +24,7 @@ class HydroQCApiClient:
     async def get_peak_events(self, date: datetime | None = None) -> list[dict[str, Any]]:
         """Fetch peak events from the API."""
         if date is None:
-            date = datetime.now()
+            date = datetime.now(timezone.utc)
 
         # Format dates for API query
         year = date.strftime("%Y")

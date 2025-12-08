@@ -1,6 +1,7 @@
 """Sensor platform for Hydro-Québec Peak Events."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import timedelta
 
@@ -57,7 +58,10 @@ class HydroQCPeakEventsSensor(SensorEntity):
         """Initialize the sensor."""
         self._api_client = api_client
         self._attr_name = name
-        self._attr_unique_id = f"hydro_qc_peak_events_{name.lower().replace(' ', '_')}"
+        # Use a fixed unique_id to ensure consistency
+        import re
+        sanitized_name = re.sub(r'[^a-z0-9_]', '_', name.lower())
+        self._attr_unique_id = f"hydro_qc_peak_events_{sanitized_name}"
         self._state = "Normal"
         self._events = []
         self._attr_extra_state_attributes = {}
@@ -100,6 +104,6 @@ class HydroQCPeakEventsSensor(SensorEntity):
                 len(self._events),
             )
 
-        except Exception as err:
+        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
             _LOGGER.error("Error updating Hydro-Québec Peak Events sensor: %s", err)
             self._state = None
